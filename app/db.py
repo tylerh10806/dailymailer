@@ -128,3 +128,17 @@ def reset_photo(photo_id):
     conn.commit()
     cur.close()
     conn.close()
+
+def delete_photo(photo_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT filepath FROM photos WHERE id = %s", (photo_id,))
+    row = cur.fetchone()
+    if row:
+        filepath = row[0]
+        if os.path.exists(filepath):
+            os.remove(filepath)
+        cur.execute("DELETE FROM photos WHERE id = %s", (photo_id,))
+    conn.commit()
+    cur.close()
+    conn.close()

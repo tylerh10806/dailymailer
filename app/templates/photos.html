@@ -29,6 +29,7 @@
                 {% if photo[3] %}
                 <a href="/photos/reset/{{ photo[0] }}" class="btn btn-warning">Reset</a>
                 {% endif %}
+                <a href="/photos/delete/{{ photo[0] }}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this photo?')">Delete</a>
             </td>
         </tr>
         {% endfor %}
