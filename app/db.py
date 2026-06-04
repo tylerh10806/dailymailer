@@ -71,9 +71,9 @@ def add_subscriber(name, email):
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""
-        INSERT INTO subscribers (name, email)
-        VALUES (%s, %s)
-        ON CONFLICT (email) DO NOTHING
+        INSERT INTO subscribers (name, email, active)
+        VALUES (%s, %s, true)
+        ON CONFLICT (email) DO UPDATE SET active = true, name = EXCLUDED.name
     """, (name, email))
     conn.commit()
     cur.close()
