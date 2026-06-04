@@ -53,3 +53,68 @@ def get_active_subscribers():
     cur.close()
     conn.close()
     return rows
+
+def get_all_photos():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT id, filename, filepath, sent, sent_date
+        FROM photos
+        ORDER BY sent, id
+    """)
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return rows
+
+def add_subscriber(name, email):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO subscribers (name, email)
+        VALUES (%s, %s)
+        ON CONFLICT (email) DO NOTHING
+    """, (name, email))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def deactivate_subscriber(subscriber_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        UPDATE subscribers
+        SET active = false
+        WHERE id = %s
+    """, (subscriber_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def add_photo():
+    import os
+    conn = get_connection()
+    cur = conn.cursor()
+    for filename in os.listdir(config.PHOTOS_DIR):
+        if filename.lower().endswith((".jpg", ".jpeg", ".png", ".heic")):
+            filepath = os.path.join(config.PHOTOS_DIR, filename)
+            cur.execute("""
+                INSERT INTO photos (filename, filepath)
+                VALUES (%s, %s)
+                ON CONFLICT (filename) DO NOTHING
+            """, (filename, filepath))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def reset_photo(photo_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        UPDATE photos
+        SET sent = false, sent_date = NULL
+        WHERE id = %s
+    """, (photo_id,))
+    conn.commit()
+    cur.close()
+    conn.close()

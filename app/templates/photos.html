@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Photos</h1>
+
+<a href="/photos/scan" class="btn btn-primary" style="margin-bottom: 30px; display: inline-block;">Scan for New Photos</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Filename</th>
+            <th>Sent</th>
+            <th>Sent Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for photo in photos %}
+        <tr>
+            <td>{{ photo[1] }}</td>
+            <td>{{ "Yes" if photo[3] else "No" }}</td>
+            <td>{{ photo[4] if photo[4] else "-" }}</td>
+            <td>
+                {% if photo[3] %}
+                <a href="/photos/reset/{{ photo[0] }}" class="btn btn-warning">Reset</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
