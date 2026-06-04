@@ -1,4 +1,5 @@
 import os
+import config
 from flask import Blueprint, render_template, request, redirect, url_for
 from app.db import get_active_subscribers, get_all_photos, add_subscriber, deactivate_subscriber, add_photo, reset_photo
 from app.mailer import send_daily_photo
