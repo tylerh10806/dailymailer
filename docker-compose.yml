@@ -13,7 +13,7 @@ services:
   app:
     build: .
     container_name: photomailer-app
-    restart: unless-stopped
+    restart: no
     depends_on:
       - db
     environment:
