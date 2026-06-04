@@ -95,6 +95,8 @@ def add_photo():
     import os
     conn = get_connection()
     cur = conn.cursor()
+    
+    # add new photos
     for filename in os.listdir(config.PHOTOS_DIR):
         if filename.lower().endswith((".jpg", ".jpeg", ".png", ".heic")):
             filepath = os.path.join(config.PHOTOS_DIR, filename)
@@ -103,6 +105,14 @@ def add_photo():
                 VALUES (%s, %s)
                 ON CONFLICT (filename) DO NOTHING
             """, (filename, filepath))
+    
+    # remove records for photos no longer on disk
+    cur.execute("SELECT id, filepath FROM photos")
+    all_photos = cur.fetchall()
+    for photo_id, filepath in all_photos:
+        if not os.path.exists(filepath):
+            cur.execute("DELETE FROM photos WHERE id = %s", (photo_id,))
+
     conn.commit()
     cur.close()
     conn.close()
