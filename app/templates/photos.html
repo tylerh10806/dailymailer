@@ -3,7 +3,12 @@
 {% block content %}
 <h1>Photos</h1>
 
-<a href="/photos/scan" class="btn btn-primary" style="margin-bottom: 30px; display: inline-block;">Scan for New Photos</a>
+<form action="/photos/upload" method="post" enctype="multipart/form-data" style="margin-bottom: 20px;">
+    <input type="file" name="photos" multiple accept="image/*">
+    <button type="submit" class="btn btn-primary">Upload Photos</button>
+</form>
+
+<a href="/photos/scan" class="btn btn-warning" style="margin-bottom: 30px; display: inline-block;">Scan for New Photos</a>
 
 <table>
     <thead>

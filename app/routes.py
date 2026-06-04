@@ -1,6 +1,8 @@
+import os
 from flask import Blueprint, render_template, request, redirect, url_for
 from app.db import get_active_subscribers, get_all_photos, add_subscriber, deactivate_subscriber, add_photo, reset_photo
 from app.mailer import send_daily_photo
+from werkzeug.utils import secure_filename
 
 main = Blueprint("main", __name__)
 
@@ -44,3 +46,15 @@ def reset_photo_route(id):
 def send():
     send_daily_photo()
     return redirect(url_for("main.dashboard"))
+
+@main.route("/photos/upload", methods=["POST"])
+def upload_photos():
+    files = request.files.getlist("photos")
+    for file in files:
+        if file.filename == "":
+            continue
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(config.PHOTOS_DIR, filename)
+        file.save(filepath)
+    add_photo()
+    return redirect(url_for("main.photos"))
